@@ -493,5 +493,10 @@
   "online.denied": "Jamendo 未授权此曲下载。",
   "online.file": "无法保存文件或添加音乐目录。",
   "online.formatError": "Jamendo 返回的文件格式与所选格式不符。",
-  "online.previewError": "无法播放这首歌的试听。"
+  "online.previewError": "无法播放这首歌的试听。",
+  "online.gequhai": "歌曲海搜索",
+  "online.gequhaiHint": "搜索结果在独立窗口显示，点击歌曲可用浏览器打开原页。若窗口加载失败，可选择浏览器搜索。",
+  "online.gequhaiKeyword": "歌名或歌手",
+  "online.gequhaiBrowser": "用浏览器搜索",
+  "online.gequhaiError": "无法打开搜索，请检查关键词或改用浏览器搜索。"
 }

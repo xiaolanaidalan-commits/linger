@@ -6,6 +6,7 @@ import { playerState } from '../player.js';
 
 let root, language, client = '', query = '', mode = 'title', format = 'mp3';
 let hits = [], searching = false, message = '', ready;
+let gequhaiQuery = '';
 const selected = new Set();
 const tr = key => esc(t('online.' + key));
 try { client = localStorage.getItem('jamendo.client') || ''; } catch (_) {}
@@ -29,7 +30,7 @@ function drawHits() {
   root.querySelector('[data-batch]').disabled = !selected.size;
   root.querySelector('[data-all]').disabled = !hits.some(x => x.allowed);
   root.querySelector('.message').textContent = message ? t(message) : '';
-  root.querySelector('[type=submit]').disabled = searching;
+  root.querySelector('.jamendo [type=submit]').disabled = searching;
 }
 export function stopPreview() {
   const audio = root?.querySelector('audio');
@@ -41,8 +42,14 @@ export function renderOnline(view) {
   language = lang();
   root = document.createElement('section');
   root.className = 'online';
-  root.innerHTML = `<h1>${tr('title')}</h1><p>${tr('privacy')}</p>
-    <form><label>Jamendo Client ID<input name="client" required maxlength="128" autocomplete="off"></label>
+  root.innerHTML = `<h1>${tr('title')}</h1>
+    <h2>${tr('gequhai')}</h2><p>${tr('gequhaiHint')}</p>
+    <form class="gequhai"><label>${tr('gequhaiKeyword')}<input type="search" name="keyword" maxlength="128" required></label>
+    <button type="submit" class="btn">${tr('gequhai')}</button>
+    <button type="submit" class="btn" name="browser">${tr('gequhaiBrowser')}</button></form>
+    <p class="gequhai-status" role="status"></p>
+    <h2>Jamendo</h2><p>${tr('privacy')}</p>
+    <form class="jamendo"><label>Jamendo Client ID<input name="client" required maxlength="128" autocomplete="off"></label>
     <label>${tr('field')}<select name="mode"><option value="title">${tr('song')}</option><option value="artist">${tr('artist')}</option></select></label>
     <label>${tr('query')}<input name="query" type="search" required maxlength="128"></label>
     <button type="submit" class="btn">${tr('search')}</button></form>
@@ -50,12 +57,27 @@ export function renderOnline(view) {
     <div class="online-actions"><label>${tr('format')} <select name="format"><option value="mp3">MP3</option><option value="flac">FLAC</option></select></label>
     <button class="btn" data-all>${tr('all')}</button><button class="btn" data-batch>${tr('batch')}</button></div>
     <ul class="results"></ul><h2>${tr('queue')}</h2><ul class="jobs"></ul>`;
-  const form = root.querySelector('form');
+  const gequhai = root.querySelector('.gequhai');
+  const keyword = gequhai.elements.keyword;
+  keyword.value = gequhaiQuery;
+  keyword.oninput = () => { gequhaiQuery = keyword.value; };
+  gequhai.onsubmit = async e => {
+    e.preventDefault();
+    const status = root.querySelector('.gequhai-status');
+    const buttons = gequhai.querySelectorAll('button');
+    buttons.forEach(b => { b.disabled = true; });
+    status.textContent = '';
+    try {
+      await api.invoke('gequhai_search', { query: keyword.value.trim(), browser: e.submitter?.name === 'browser', chinese: lang() === 'zh-CN' });
+    } catch (_) { status.textContent = t('online.gequhaiError'); }
+    finally { buttons.forEach(b => { b.disabled = false; }); }
+  };
+  const form = root.querySelector('.jamendo');
   form.elements.client.value = client;
   form.elements.mode.value = mode;
   form.elements.query.value = query;
   root.querySelector('[name=format]').value = format;
-  root.oninput = () => {
+  form.oninput = () => {
     client = form.elements.client.value.trim(); query = form.elements.query.value; mode = form.elements.mode.value;
     try { localStorage.setItem('jamendo.client', client); } catch (_) {}
   };

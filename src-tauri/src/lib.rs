@@ -7,6 +7,7 @@ pub mod mini;
 pub mod naming;
 pub mod commands;
 mod jamendo;
+mod gequhai;
 pub mod cover;
 pub mod cue;
 pub mod db;
@@ -89,6 +90,7 @@ pub fn run() {
             update::update_install,
             commands::library::open_root,
             jamendo::jamendo_search,
+            gequhai::gequhai_search,
             jamendo::jamendo_download,
             tray::window_set_close_to_tray,
             commands::library::get_library,

@@ -532,5 +532,10 @@
   "online.denied": "Jamendo did not authorize this download.",
   "online.file": "Could not save the file or register its folder.",
   "online.formatError": "Jamendo returned a different file format.",
-  "online.previewError": "Could not play this preview."
+  "online.previewError": "Could not play this preview.",
+  "online.gequhai": "Search Gequhai",
+  "online.gequhaiHint": "Results open in a separate window. Select a song to open its original page in your browser. If the window fails to load, use browser search.",
+  "online.gequhaiKeyword": "Song or artist",
+  "online.gequhaiBrowser": "Search in browser",
+  "online.gequhaiError": "Could not open the search. Check the keyword or use browser search."
 }
