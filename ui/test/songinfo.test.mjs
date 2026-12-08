@@ -1,10 +1,11 @@
-import { test } from 'node:test';
+import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { setMessages } from '../js/i18n.js';
 import { songFacts } from '../js/songinfo.js';
 
-setMessages('zh-CN', JSON.parse(readFileSync(new URL('../i18n/zh-CN.json', import.meta.url), 'utf8')));
+const zh = JSON.parse(readFileSync(new URL('../i18n/zh-CN.json', import.meta.url), 'utf8'));
+beforeEach(() => setMessages('zh-CN', zh));
 const song = (o) => ({ id: 'x', t: '晴天', a: '周杰伦', b: '叶惠美', n: 3, s: 269, c: 'flac', f: 'flac', br: 900, z: 31457280, ad: 1760000000, ...o });
 const keys = (l) => l.map(([k]) => k);
 const val = (l, k) => l.find(([x]) => x === k)[1];

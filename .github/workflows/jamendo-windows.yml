@@ -1,0 +1,59 @@
+name: Jamendo Windows installer
+on:
+  push:
+    branches: [feature/jamendo-online-music]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ffmpeg:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the bundled audio decoder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-mingw-w64-x86-64
+          curl -fsSL https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz -o "$RUNNER_TEMP/ffmpeg.tar.xz"
+          echo "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433  $RUNNER_TEMP/ffmpeg.tar.xz" | sha256sum -c -
+          tar -xf "$RUNNER_TEMP/ffmpeg.tar.xz" -C "$RUNNER_TEMP"
+          bash scripts/build-ffmpeg.sh "$RUNNER_TEMP/ffmpeg-9.1" "$PWD/ffmpeg.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jamendo-build-ffmpeg
+          path: ffmpeg.exe
+          retention-days: 1
+
+  installer:
+    needs: ffmpeg
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: jamendo-build-ffmpeg
+          path: src-tauri/binaries/installer
+      - name: Run frontend and Rust tests
+        id: tests
+        shell: bash
+        run: |
+          node --test ui/test/*.test.mjs
+          cargo test --locked --manifest-path src-tauri/Cargo.toml
+      - name: Build NSIS preview installer
+        if: success() || steps.tests.outcome == 'failure'
+        id: bundle
+        shell: bash
+        run: |
+          cargo install tauri-cli --version '^2' --locked
+          cargo tauri build --bundles nsis --config src-tauri/tauri.installer.conf.json --config '{"bundle":{"createUpdaterArtifacts":false}}'
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.bundle.outcome == 'success'
+        with:
+          name: Linger-Jamendo-Windows-x64
+          path: src-tauri/target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error

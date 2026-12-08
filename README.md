@@ -65,7 +65,7 @@ Screenshots use made-up demo songs.
 - **Built for NAS collections.** Add local disks, mapped drives or network paths such as `\\NAS\music` on Windows or a mounted share under `/Volumes` on Mac. If a NAS goes offline, your songs and playlists are kept and come back when it does.
 - **Lyrics that actually scroll.** Linger looks for timed lyrics first, including word-by-word lyrics, and can upgrade plain text to a timed version of the same song.
 - **Messy file names are handled.** It reads both `Artist - Title` and `Title - Artist`, and you can swap them for any song in one click.
-- **No ads, no account, no tracking.** There is no analytics or telemetry. The only network requests are the lyric lookups and update checks described under [Privacy](#privacy).
+- **No ads, no account, no tracking.** There is no analytics or telemetry. The only network requests are the optional Gequhai and Jamendo requests, lyric lookups and update checks described under [Privacy](#privacy).
 - **Feels like a real desktop app.** Media keys, the Windows media overlay or Mac Control Center, the system tray or menu bar, in-app updates and picking up where you left off all work out of the box.
 
 ## Features
@@ -140,6 +140,8 @@ WMA, APE and Opus support is included. Later updates install from **Settings > A
 
 ## Privacy
 
+- Gequhai search sends the entered keyword to gequhai.com when submitted. Results open in a separate webview, and song links open the original page in your default browser. Browser search is also available.
+- In **Online music**, enter your application’s public Client ID from the [Jamendo developer portal](https://devportal.jamendo.com/) and search by song title or artist. The ID is saved on this device. Searching sends the ID and query to Jamendo. Previewing contacts its media servers. Downloading or retrying requests the current track permission and selected format. Authorized files are saved under the system Music folder in `Linger/Jamendo` and scanned into the library. Each result shows the artist and license.
 - Online lyric lookups send only the song title, artist, album and duration, to LRCLIB and NetEase Cloud Music. NetEase can be turned off in Settings.
 - Update checks contact GitHub. Automatic checks can be turned off in Settings.
 - Your file paths, library, listening history and recap are not uploaded.

@@ -4,6 +4,7 @@ import { api, isMock } from './api.js';
 import { esc, playable, icon } from './util.js';
 import { info } from './library.js';
 import { renderSongs, QUALITIES, qLabel, rootLabel, fullPath, rowHeight } from './views/songs.js';
+import { renderOnline, stopPreview } from './views/online.js';
 import { renderShelf } from './views/shelf.js';
 import { renderRecap, initRecap } from './views/recap.js';
 import { initMini } from './mini.js';
@@ -253,6 +254,8 @@ $('scrim').onclick = closeDrawer;
 // ---------- views ----------
 function render() {
   syncSide();
+  $('q').closest('.search').hidden = state.tab === 'online';
+  if (state.tab !== 'online') stopPreview();
   $('clearq').hidden = !state.q;
   if (ctx.view) (ctx.view.destroy || (() => ctx.view.vlist && ctx.view.vlist.destroy()))();
   // keep the page height while the list is rebuilt, so the window scroll is not clamped
@@ -262,6 +265,10 @@ function render() {
     ctx.view = (state.tab === 'songs' ? renderSongs : renderPlaylist)($('view'), ctx);
     ctx.list = ctx.view.list;
     markRows();
+  } else if (state.tab === 'online') {
+    renderOnline(v);
+    ctx.list = [];
+    ctx.view = null;
   } else if (state.tab === 'recap') {
     renderRecap($('view'), ctx);
     ctx.view = null;
@@ -522,7 +529,7 @@ $('opensettings').onclick = () => ctx.openSettings();
 function fromHash() {
   const h = location.hash.slice(1), m = /^pl\/(\d+)$/.exec(h);
   if (m) return { tab: 'pl', pl: +m[1] };
-  return { tab: ['songs', 'artists', 'albums', 'fav', 'recap'].includes(h) ? h : 'songs', pl: null };
+  return { tab: ['songs', 'artists', 'albums', 'fav', 'recap', 'online'].includes(h) ? h : 'songs', pl: null };
 }
 
 // ---------- boot ----------
