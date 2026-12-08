@@ -668,3 +668,16 @@ body.np-open .player{--danger:#ffb9a8;--ink:var(--np-ink,#fbfaf7);--muted:var(--
   .set-row{gap:12px}
   .set-select{min-width:128px}
 }
+
+.online { max-width: 960px; margin: auto; }
+.online form, .online-actions, .online li { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.online form { align-items: end; }
+.online form label, .online small { display: block; }
+.online form label > * { display: block; margin-top: .35rem; }
+.online input:not([type=checkbox]), .online select { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: .45rem; }
+.online ul { list-style: none; padding: 0; }
+.online li { padding: .65rem 0; border-bottom: 1px solid var(--line); }
+.online li > :first-child { flex: 1 1 12rem; overflow-wrap: anywhere; }
+.online li label { display: flex; align-items: center; gap: .6rem; }
+.online audio { max-width: 100%; margin-bottom: .75rem; }
+.online-actions { margin: 1rem 0; }
